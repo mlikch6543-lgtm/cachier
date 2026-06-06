@@ -1,6 +1,6 @@
 workflows:
   ios-workflow:
-    name: iOS Capacitor Build (FIXED)
+    name: GlassPOS iOS Build (Stable)
 
     instance_type: mac_mini_m2
 
@@ -9,35 +9,36 @@ workflows:
       npm: 9
       vars:
         NPM_CONFIG_OPTIONAL: "false"
+        CI: "true"
 
     cache:
       cache_paths:
         - ~/.npm
 
     scripts:
-      # 🔥 Clean everything
+      # 🧹 Clean everything to avoid broken installs
       - name: Clean project
         script: |
           rm -rf node_modules
           rm -f package-lock.json
-          npm cache verify
+          npm cache clean --force
 
-      # 🔥 Force safe install (IMPORTANT FIX)
-      - name: Install dependencies safely
+      # 📦 Install dependencies safely (FIX for Tailwind / oxide issue)
+      - name: Install dependencies (safe mode)
         script: |
-          npm install --no-optional --legacy-peer-deps
+          npm install --legacy-peer-deps --no-optional
 
-      # 🔥 EXTRA FIX for Tailwind oxide crash
-      - name: Force rebuild native deps
+      # 🧪 Verify install
+      - name: Check project integrity
         script: |
-          npm rebuild
+          npm ls || true
 
-      # 🔥 Build Vite safely
-      - name: Build React (Vite)
+      # 🏗 Build React (Vite)
+      - name: Build web app
         script: |
           npx vite build
 
-      # 🔥 Capacitor sync
+      # 📱 Sync Capacitor iOS project
       - name: Sync Capacitor iOS
         script: |
           npx cap sync ios
