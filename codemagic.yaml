@@ -1,0 +1,20 @@
+workflows:
+  ios-app:
+    name: iOS Build
+    instance_type: mac_mini_m2
+
+    environment:
+      node: 18
+
+    scripts:
+      - name: Install dependencies
+        script: npm install
+
+      - name: Build web app
+        script: npm run build
+
+      - name: Sync Capacitor
+        script: npx cap sync ios
+
+    artifacts:
+      - build/**

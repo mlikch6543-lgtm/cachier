@@ -1,0 +1,8 @@
+{
+  "name": "cashier Mobile",
+  "description": "A modern, offline-first Point of Sale system featuring Soft Glass Neumorphism design, multi-language support, and sales analytics.",
+  "requestFramePermissions": [
+    "camera"
+  ],
+  "majorCapabilities": []
+}
