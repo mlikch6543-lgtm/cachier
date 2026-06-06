@@ -1,38 +1,48 @@
 workflows:
   ios-workflow:
-    name: iOS React Capacitor Build
+    name: iOS Capacitor Build (FIXED)
 
     instance_type: mac_mini_m2
 
     environment:
       node: 18
       npm: 9
+      vars:
+        NPM_CONFIG_OPTIONAL: "false"
 
     cache:
       cache_paths:
-        - node_modules
         - ~/.npm
 
     scripts:
-      - name: Clean project (fix npm native issues)
+      # 🔥 Clean everything
+      - name: Clean project
         script: |
           rm -rf node_modules
           rm -f package-lock.json
-          npm cache clean --force
+          npm cache verify
 
-      - name: Install dependencies (safe mode)
+      # 🔥 Force safe install (IMPORTANT FIX)
+      - name: Install dependencies safely
         script: |
-          npm install --legacy-peer-deps
+          npm install --no-optional --legacy-peer-deps
 
+      # 🔥 EXTRA FIX for Tailwind oxide crash
+      - name: Force rebuild native deps
+        script: |
+          npm rebuild
+
+      # 🔥 Build Vite safely
       - name: Build React (Vite)
         script: |
-          npm run build
+          npx vite build
 
+      # 🔥 Capacitor sync
       - name: Sync Capacitor iOS
         script: |
           npx cap sync ios
 
     artifacts:
-      - build/**
       - dist/**
-      - ios/App/build/**
+      - build/**
+      - ios/**
