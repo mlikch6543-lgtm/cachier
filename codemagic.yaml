@@ -1,20 +1,38 @@
 workflows:
-  ios-app:
-    name: iOS Build
+  ios-workflow:
+    name: iOS React Capacitor Build
+
     instance_type: mac_mini_m2
 
     environment:
       node: 18
+      npm: 9
+
+    cache:
+      cache_paths:
+        - node_modules
+        - ~/.npm
 
     scripts:
-      - name: Install dependencies
-        script: npm install
+      - name: Clean project (fix npm native issues)
+        script: |
+          rm -rf node_modules
+          rm -f package-lock.json
+          npm cache clean --force
 
-      - name: Build web app
-        script: npm run build
+      - name: Install dependencies (safe mode)
+        script: |
+          npm install --legacy-peer-deps
 
-      - name: Sync Capacitor
-        script: npx cap sync ios
+      - name: Build React (Vite)
+        script: |
+          npm run build
+
+      - name: Sync Capacitor iOS
+        script: |
+          npx cap sync ios
 
     artifacts:
       - build/**
+      - dist/**
+      - ios/App/build/**
